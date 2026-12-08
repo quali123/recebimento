@@ -2,7 +2,7 @@
    Abre sempre do cache (rápido e offline) e busca a versão nova em segundo plano:
    uma atualização publicada chega na abertura seguinte do app.
    Ao publicar mudanças, troque VERSAO para forçar a limpeza do cache antigo. */
-const VERSAO = 'rr-v2';
+const VERSAO = 'rr-v3';
 const ARQUIVOS = ['./', './index.html', './app.js', './logo-data.js', './manifest.webmanifest',
   './vendor/jspdf.umd.min.js', './vendor/jspdf.plugin.autotable.min.js',
   './fonts/exo2-400.ttf', './fonts/exo2-600.ttf', './fonts/exo2-700.ttf', './fonts/exo2-800.ttf', './fonts/exo2-pdf.js',

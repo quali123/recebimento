@@ -272,7 +272,26 @@ function pintarRevisao() {
     ${ITENS.map(it => { const r = R(it.id), t = textoResposta(it); return `<tr><td class="it">${esc(it.titulo)}</td><td data-l="Resposta" class="v-${esc(r.v)}">${esc(t)}</td><td data-l="Comentário" class="cm">${esc(r.c)}</td><td data-l="Fotos" class="r num">${r.fotos.length || ''}</td></tr>`; }).join('')}
   </tbody>`;
   $('#ass-nome').textContent = reg.meta.responsavel ? `Responsável: ${reg.meta.responsavel}` : '';
+  $('#ass-lembrar').checked = lembrarAss;
   requestAnimationFrame(prepararAssinatura);
+  if (!reg.assinatura && lembrarAss) aplicarAssinaturaSalva();
+}
+
+// ---------- Assinatura salva neste aparelho (uma por responsável) ----------
+const chaveAss = nome => String(nome || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+async function assinaturasSalvas() { return (await lerKV('assinaturas')) || {}; }
+async function guardarAssinatura(nome, img) {
+  const k = chaveAss(nome); if (!k) return;
+  const a = await assinaturasSalvas();
+  if (img) a[k] = img; else delete a[k];
+  await gravarKV('assinaturas', a);
+}
+let lembrarAss = true; try { lembrarAss = localStorage.getItem('rr.lembrarAss') !== 'nao'; } catch (e) {}
+async function aplicarAssinaturaSalva() {
+  const s = (await assinaturasSalvas())[chaveAss(reg.meta.responsavel)];
+  if (!s || reg.assinatura || desenhando || vista !== 'rev') return;
+  reg.assinatura = s; salvar(); prepararAssinatura();
+  toast('Assinatura salva aplicada');
 }
 
 // ---------- Assinatura ----------
@@ -284,7 +303,12 @@ function prepararAssinatura() {
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#314134'; g.lineWidth = 2.4;
   $('#ass-ph').hidden = !!reg.assinatura;
-  if (reg.assinatura) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, box.width, box.height); im.src = reg.assinatura; }
+  if (reg.assinatura) {
+    // Mantém a proporção: a assinatura salva pode ter sido feita numa tela de outro tamanho.
+    const im = new Image();
+    im.onload = () => { const k = Math.min(box.width / im.width, box.height / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, (box.width - w) / 2, (box.height - h) / 2, w, h); };
+    im.src = reg.assinatura;
+  }
 }
 function ponto(e) { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
 cv.addEventListener('pointerdown', e => { desenhando = true; tracou = false; ultimo = ponto(e); cv.setPointerCapture(e.pointerId); $('#ass-ph').hidden = true; });
@@ -293,9 +317,18 @@ cv.addEventListener('pointermove', e => {
   const p = ponto(e), g = cv.getContext('2d');
   g.beginPath(); g.moveTo(ultimo.x, ultimo.y); g.lineTo(p.x, p.y); g.stroke(); ultimo = p; tracou = true;
 });
-const fimTraco = () => { if (!desenhando) return; desenhando = false; if (tracou) { reg.assinatura = cv.toDataURL('image/png'); salvar(); } };
+const fimTraco = () => {
+  if (!desenhando) return; desenhando = false;
+  if (tracou) { reg.assinatura = cv.toDataURL('image/png'); salvar(); if (lembrarAss) guardarAssinatura(reg.meta.responsavel, reg.assinatura); }
+};
 cv.addEventListener('pointerup', fimTraco); cv.addEventListener('pointercancel', fimTraco);
 $('#b-limpar').onclick = () => { reg.assinatura = null; salvar(); prepararAssinatura(); };
+$('#ass-lembrar').addEventListener('change', e => {
+  lembrarAss = e.target.checked;
+  try { localStorage.setItem('rr.lembrarAss', lembrarAss ? 'sim' : 'nao'); } catch (err) {}
+  if (lembrarAss) { if (reg.assinatura) guardarAssinatura(reg.meta.responsavel, reg.assinatura); toast('Sua assinatura fica salva só neste aparelho'); }
+  else { guardarAssinatura(reg.meta.responsavel, null); toast('Assinatura salva apagada deste aparelho'); }
+});
 addEventListener('resize', () => { if (vista === 'rev') prepararAssinatura(); });
 
 // ---------- Histórico ----------
@@ -624,7 +657,7 @@ $('#perguntas').addEventListener('click', e => {
     r.aberto = fixo ? true : !r.aberto;
     pintarItem(it); if (r.aberto) q.querySelector('textarea').focus(); salvar(); return;
   }
-  if (ba?.dataset.act === 'anexar') { itemFoto = it; $('#file').value = ''; $('#file').click(); return; }
+  if (ba?.dataset.act === 'anexar') { itemFoto = it; escolherOrigemFoto(); return; }
   const bd = e.target.closest('[data-del]');
   if (bd) r.fotos = r.fotos.filter(f => f.id !== bd.dataset.del);
   if (bv || bd) { pintarItem(it); pintarProgresso(); salvar(); }
@@ -636,12 +669,33 @@ $('#perguntas').addEventListener('input', e => {
   if (e.target.matches('textarea')) r.c = e.target.value.slice(0, MAX_COMENT);
   pintarItem(it); pintarProgresso(); salvar();
 });
-$('#file').addEventListener('change', async e => {
+const aoEscolherFotos = async e => {
   const it = itemFoto, files = [...e.target.files]; if (!it || !files.length) return;
   toast(files.length > 1 ? `Processando ${files.length} fotos…` : 'Processando foto…');
   for (const f of files) { try { R(it.id).fotos.push(await comprimir(f)); } catch (err) { toast('Arquivo ignorado: não é uma imagem válida'); } }
   pintarItem(it); salvar(); toast(files.length > 1 ? `${files.length} fotos anexadas` : 'Foto anexada');
-});
+};
+$('#file').addEventListener('change', aoEscolherFotos);
+$('#file-cam').addEventListener('change', aoEscolherFotos);
+// Anexar: no celular pergunta se é câmera ou galeria; no computador abre direto a escolha de arquivos.
+// O clique no input acontece dentro do próprio toque no botão, como o navegador exige.
+function abrirSeletor(sel) { const inp = $(sel); inp.value = ''; inp.click(); }
+function escolherOrigemFoto() {
+  if (!matchMedia('(pointer: coarse)').matches) { abrirSeletor('#file'); return; }
+  $('#mo-t').textContent = 'Anexar foto';
+  $('#mo-p').textContent = 'Tire uma foto agora ou escolha imagens que já estão na galeria.';
+  $('#mo-b').innerHTML = `<button class="btn out" data-o="cancelar">Cancelar</button><button class="btn sec" data-o="galeria">${ico('i-galeria', 22)}Galeria</button><button class="btn pri" data-o="camera">${ico('i-camera', 22)}Tirar foto</button>`;
+  $('#modal').hidden = false;
+  const fim = () => { $('#modal').hidden = true; $('#mo-b').onclick = null; document.removeEventListener('keydown', tecla); };
+  const tecla = e => { if (e.key === 'Escape') fim(); };
+  document.addEventListener('keydown', tecla);
+  $('#mo-b').onclick = e => {
+    const b = e.target.closest('[data-o]'); if (!b) return;
+    fim();
+    if (b.dataset.o === 'camera') abrirSeletor('#file-cam');
+    if (b.dataset.o === 'galeria') abrirSeletor('#file');
+  };
+}
 const metaCampo = (sel, k) => $(sel).addEventListener('input', e => { reg.meta[k] = e.target.value; pintarMeta(); salvar(); });
 metaCampo('#m-data', 'data'); metaCampo('#m-hora', 'hora'); metaCampo('#m-resp', 'responsavel');
 $('#lista-lado').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) $('#q-' + b.dataset.ir).scrollIntoView({ behavior: 'smooth', block: 'center' }); });

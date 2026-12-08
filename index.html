@@ -178,6 +178,8 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
 .ass canvas{position:absolute;inset:0;width:100%;height:100%}
 .ass .ph{position:absolute;left:0;right:0;bottom:36px;text-align:center;color:var(--mudo);font-size:14px;pointer-events:none}
 .ass::after{content:"";position:absolute;left:24px;right:24px;bottom:30px;height:1.5px;background:var(--marca-tom-4);pointer-events:none}
+.lembrar{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--mudo);cursor:pointer;min-height:44px}
+.lembrar input{width:22px;height:22px;accent-color:var(--verde);flex:none;margin:0}
 .linha-acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:10px}
 .botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .botoes .btn.pri{flex:1 1 260px}
@@ -233,7 +235,9 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16.5 6.5v10a4.5 4.5 0 0 1-9 0V5.5a3 3 0 0 1 6 0v10a1.5 1.5 0 0 1-3 0V7"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h13a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H7l-4 4V4a1 1 0 0 1 1-1zm2 2v8.2L6.2 12H15V5H5zm14 3h1a1 1 0 0 1 1 1v12l-4-4H9a1 1 0 0 1-1-1v-1h10V8z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-galeria" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="9.5" r="1.6" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m4 18 5-5 3 3 3-3 5 5"/></symbol>
+  <symbol id="i-chat"viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h13a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H7l-4 4V4a1 1 0 0 1 1-1zm2 2v8.2L6.2 12H15V5H5zm14 3h1a1 1 0 0 1 1 1v12l-4-4H9a1 1 0 0 1-1-1v-1h10V8z"/></symbol>
   <symbol id="i-voltar" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></symbol>
   <symbol id="i-pdf" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM12 11v5.2l-2.1-2.1-1.4 1.4 4.5 4.5 4.5-4.5-1.4-1.4-2.1 2.1V11h-2z"/></symbol>
@@ -325,6 +329,7 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
       <h2>Assinatura do conferente</h2>
       <div class="ass" id="ass"><canvas id="ass-c" aria-label="Área de assinatura"></canvas><span class="ph" id="ass-ph">Assine aqui com o dedo ou o mouse</span></div>
       <div class="linha-acoes"><span class="dica" id="ass-nome" style="margin:0"></span><button class="btn out" id="b-limpar" style="min-height:44px">Limpar assinatura</button></div>
+      <label class="lembrar"><input type="checkbox" id="ass-lembrar" checked>Salvar minha assinatura neste aparelho para os próximos relatórios</label>
     </section>
     <div class="botoes">
       <button class="btn pri" id="b-pdf"><svg><use href="#i-pdf"/></svg>Gerar PDF</button>
@@ -375,7 +380,8 @@ select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 
   </div>
 </footer>
 
-<input type="file" id="file" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="file-cam" accept="image/*" capture="environment" hidden>
 <datalist id="dl-transp"></datalist>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mo-t"><div class="box"><h3 id="mo-t"></h3><p id="mo-p"></p><div class="bt" id="mo-b"></div></div></div>
