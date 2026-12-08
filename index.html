@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-marca="alicerce">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relatório de Recebimento</title>
+<meta name="claude:search" content="Aplicativo de checklist de recebimento de mercadorias para celular e computador, com perguntas SIM/NÃO, avaliação da transportadora por carinhas, fotos e comentários por item. Ao concluir, gera um relatório em PDF com tabela, fotos e assinatura. Visual verde e laranja sobre fundo bege claro, parecido com um app de inspeção ou formulário de conferência.">
+<meta name="theme-color" content="#314134">
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recebimento">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+/*
+VOICE: ferramenta de campo do CD, direta e sólida; botões grandes para usar de luvas e em pé.
+IDEA: a prancheta de conferência do recebimento, um cartão por pergunta, como no app original.
+PICTURE: o próprio checklist; no PC, um painel lateral com o progresso item a item.
+COLOUR and TYPE: identidade Alicerce: Paper de base, cartões brancos, Verde Profundo na estrutura, Laranja Cítrico só na ação. Exo 2.
+LAYOUT: coluna única no celular com barra fixa embaixo; no PC, coluna de 720 px e painel lateral fixo.
+*/
+@font-face{font-family:"Exo 2";font-weight:400;font-display:swap;src:url(fonts/exo2-400.ttf) format("truetype")}
+@font-face{font-family:"Exo 2";font-weight:600;font-display:swap;src:url(fonts/exo2-600.ttf) format("truetype")}
+@font-face{font-family:"Exo 2";font-weight:700;font-display:swap;src:url(fonts/exo2-700.ttf) format("truetype")}
+@font-face{font-family:"Exo 2";font-weight:800;font-display:swap;src:url(fonts/exo2-800.ttf) format("truetype")}
+[data-marca="alicerce"]{
+  --marca-cor-principal:#314134;--marca-cor-1:#314134;--marca-cor-2:#EA5B0C;--marca-cor-3:#EDE4D9;--marca-cor-4:#FFFFFF;
+  --marca-tom-1:rgba(234,91,12,.60);--marca-tom-2:rgba(234,91,12,.20);--marca-tom-3:rgba(49,65,52,.60);--marca-tom-4:rgba(49,65,52,.20);
+  --marca-fonte-principal:"Exo 2","Segoe UI",Arial,sans-serif;
+}
+:root{color-scheme:light;--verde:var(--marca-cor-1);--laranja:var(--marca-cor-2);--paper:var(--marca-cor-3);--branco:var(--marca-cor-4);
+  --suave:rgba(49,65,52,.07);--linha:var(--marca-tom-4);--mudo:rgba(49,65,52,.72);--r:12px;--sombra:0 1px 2px rgba(49,65,52,.08),0 6px 18px rgba(49,65,52,.06)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--verde);font:16px/1.5 var(--marca-fonte-principal);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}
+
+/* Topo */
+.topo{position:sticky;top:0;z-index:20;background:var(--branco);box-shadow:0 1px 0 var(--linha)}
+.barra{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+.barra .logo{height:30px;width:auto;margin:6px 10px}
+.barra .ctx{margin-left:auto;font-weight:600;font-size:14px;color:var(--mudo);white-space:nowrap}
+.modo{display:inline-flex;background:var(--suave);border-radius:10px;padding:3px;gap:2px;flex:none}
+.modo button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:8px;min-height:38px;padding:0 12px;font-size:14px;font-weight:600;color:var(--mudo)}
+.modo button svg{width:18px;height:18px}
+.modo button[aria-pressed=true]{background:var(--verde);color:var(--paper)}
+@media(max-width:480px){.barra .ctx{display:none}.barra .logo{margin-right:auto}.modo button{padding:0 10px}}
+.ico{width:44px;height:44px;border:0;background:none;border-radius:10px;display:grid;place-items:center;flex:none}
+.ico:hover{background:var(--suave)}
+.faixa{background:var(--verde);color:var(--paper)}
+.faixa>div{display:flex;align-items:center;gap:8px;max-width:1240px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left))}
+.faixa h1{margin:0;font-size:20px;line-height:1.15;font-weight:800;flex:1}
+.faixa .ico{color:var(--paper)}
+.faixa .ico:hover{background:rgba(237,228,217,.12)}
+.menu{position:absolute;right:12px;top:100%;margin-top:4px;background:var(--branco);border-radius:var(--r);box-shadow:0 10px 30px rgba(49,65,52,.25);padding:6px;min-width:250px;z-index:30;color:var(--verde)}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:12px;border-radius:8px;font-weight:600}
+.menu button:hover{background:var(--suave)}
+.faixa{position:relative}
+
+/* Layout */
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(12px,env(safe-area-inset-left)) 120px}
+.grade{display:grid;gap:20px}
+/* Modo PC x Celular: escolhido no botão do topo (html.modo-pc / html.modo-cel) */
+.lado{display:none}
+.modo-pc .rodape{display:none!important}
+.modo-pc .wrap{padding-bottom:40px}
+.modo-pc .com-lado .lado{display:block;order:-1}
+@media(min-width:760px){.modo-pc .grade.com-lado{grid-template-columns:minmax(0,720px) minmax(260px,320px);justify-content:center}.modo-pc .com-lado .lado{order:0;position:sticky;top:132px;align-self:start}}
+.modo-cel .wrap{max-width:560px}
+.modo-cel .rodape>div{max-width:528px}
+
+/* Cartões */
+.card{background:var(--branco);border-radius:var(--r);box-shadow:var(--sombra);padding:18px 16px 14px;margin-bottom:12px;transition:box-shadow .2s}
+.card.erro{box-shadow:0 0 0 2px var(--laranja),var(--sombra)}
+.qt{margin:0 0 14px;font-size:18px;line-height:1.3;font-weight:600}
+.qt .peso{font-weight:400;color:var(--mudo)}
+.req{color:var(--laranja);font-weight:800;margin-left:2px}
+.campo{width:100%;min-height:52px;border:1.5px solid var(--linha);border-radius:10px;background:var(--branco);padding:12px 14px;font-size:17px}
+.campo:focus{border-color:var(--verde);outline:none;box-shadow:0 0 0 3px var(--marca-tom-4)}
+select.campo{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--verde) 50%),linear-gradient(135deg,var(--verde) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.sn{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sn button,.av button{min-height:64px;border:0;border-radius:10px;background:var(--suave);font-size:30px;font-weight:400;letter-spacing:.02em;transition:background .15s,transform .1s,color .15s}
+.sn button:active,.av button:active{transform:scale(.98)}
+.sn button[aria-pressed=true][data-v=sim]{background:var(--verde);color:var(--paper);font-weight:600}
+.sn button[aria-pressed=true][data-v=nao]{background:var(--laranja);color:var(--paper);font-weight:600}
+.av{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.av button{display:grid;place-items:center;gap:2px;padding:8px 4px;font-size:13px;font-weight:600;color:var(--mudo)}
+.av button svg{width:36px;height:36px;transition:transform .15s}
+.av button[aria-pressed=true]{background:var(--branco);box-shadow:inset 0 0 0 2.5px var(--laranja);color:var(--verde)}
+.av button[aria-pressed=true] svg{transform:scale(1.15)}
+.av button[aria-pressed=true][data-v=ruim]{background:var(--marca-tom-2)}
+.sep{height:1px;background:var(--linha);margin:16px 0 12px}
+.acoes{display:flex;justify-content:center;gap:12px}
+.acao{position:relative;width:148px;min-height:76px;border:1.5px solid var(--linha);border-radius:10px;background:var(--branco);display:grid;place-items:center;align-content:center;gap:6px;padding:8px;font-size:15px;color:var(--mudo)}
+.acao svg{width:28px;height:28px;color:var(--verde)}
+.acao:hover{border-color:var(--marca-tom-3)}
+.acao.tem{border-color:var(--verde);color:var(--verde);font-weight:600}
+.acao .n{position:absolute;top:6px;right:8px;min-width:22px;height:22px;border-radius:11px;background:var(--verde);color:var(--paper);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.acao.pede{border-color:var(--laranja);border-style:dashed}
+.msg{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--laranja);background:var(--marca-tom-2);border-radius:0 8px 8px 0;font-size:14px;font-weight:600}
+.dica{margin:10px 0 0;font-size:14px;color:var(--mudo)}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}
+.fotos:empty{display:none}
+.fotos figure{margin:0;position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--suave)}
+.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos .del{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:16px;border:0;background:rgba(49,65,52,.85);color:var(--paper);font-size:18px;line-height:1;display:grid;place-items:center}
+.coment{margin-top:12px}
+.coment textarea{width:100%;min-height:96px;resize:vertical;border:1.5px solid var(--linha);border-radius:10px;padding:12px 14px;font-size:16px;line-height:1.45}
+.coment textarea:focus{border-color:var(--verde);outline:none;box-shadow:0 0 0 3px var(--marca-tom-4)}
+.coment small{display:block;text-align:right;color:var(--mudo);font-size:13px;margin-top:4px}
+
+/* Dados do registro */
+.meta h2,.lado h2,.rev h2{margin:0 0 12px;font-size:18px;font-weight:800}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.mgrid label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.mgrid .full{grid-column:1/-1}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--suave);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+@media(max-width:420px){.mgrid{grid-template-columns:1fr}.mgrid .full{grid-column:auto}}
+
+/* Rodapé fixo (celular) */
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--branco);box-shadow:0 -1px 0 var(--linha),0 -8px 20px rgba(49,65,52,.06);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.rodape>div{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.prog{flex:1;display:grid;gap:6px;font-size:14px;color:var(--mudo)}
+.prog b{color:var(--verde)}
+.trilho{height:6px;border-radius:3px;background:var(--suave);overflow:hidden}
+.trilho i{display:block;height:100%;width:0;background:var(--verde);border-radius:3px;transition:width .3s}
+.btn{min-height:52px;border:0;border-radius:10px;padding:0 22px;font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.btn svg{width:22px;height:22px}
+.btn.pri{background:var(--laranja);color:var(--branco);font-weight:800}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.sec{background:var(--verde);color:var(--paper)}
+.btn.out{background:var(--branco);box-shadow:inset 0 0 0 1.5px var(--linha);color:var(--verde)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* Painel lateral (PC) */
+.lado .card{padding:20px}
+.lado ol{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:2px}
+.lado li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;border-radius:8px;padding:8px;font-size:14px;line-height:1.3}
+.lado li button:hover{background:var(--suave)}
+.dot{width:20px;height:20px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 2px var(--linha);display:grid;place-items:center}
+.dot.ok{background:var(--verde);box-shadow:none}
+.dot.ok::after{content:"";width:6px;height:10px;border:solid var(--paper);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.dot.at{background:var(--laranja);box-shadow:none}
+.dot.at::after{content:"!";color:var(--branco);font-weight:800;font-size:13px}
+.lado .btn{width:100%}
+.lado .nota{font-size:13px;color:var(--mudo);margin:12px 0 0}
+
+/* Revisão */
+.status{border-radius:var(--r);padding:18px 20px;color:var(--paper);display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.status.ok{background:var(--verde)}.status.nc{background:var(--laranja);color:var(--branco)}
+.status svg{width:44px;height:44px;flex:none}
+.status strong{display:block;font-size:22px;line-height:1.15;font-weight:800}
+.status span{font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--branco);border-radius:var(--r);box-shadow:var(--sombra);padding:14px 16px}
+.kpi small{display:block;font-size:13px;font-weight:600;color:var(--mudo)}
+.kpi b{display:flex;align-items:center;gap:8px;font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.2}
+.kpi b svg{width:30px;height:30px}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:1/-1}}
+.tab{width:100%;border-collapse:collapse;font-size:15px}
+.tab th{text-align:left;font-size:13px;font-weight:600;color:var(--mudo);padding:8px 10px;border-bottom:1.5px solid var(--linha)}
+.tab td{padding:10px;border-bottom:1px solid var(--linha);vertical-align:top}
+.tab td.r{text-align:right}
+.tab .v-sim{font-weight:700}
+.tab .v-nao,.tab .v-ruim{font-weight:800;color:#b8460a}
+.tab .cm{color:var(--mudo);font-size:14px}
+.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 16px;margin:0 0 16px;padding:14px 16px;background:var(--paper);border-radius:10px}
+.dados div{display:grid;gap:2px}.dados dt{font-size:13px;font-weight:600;color:var(--mudo)}.dados dd{margin:0;font-weight:700}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--linha)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mudo);font-size:13px;font-weight:600}.stack td:empty{display:none}.stack td.it{padding-inline-start:0;font-weight:700}.stack td.it::before{display:none}}
+.ass{position:relative;user-select:none;-webkit-user-select:none;border:1.5px dashed var(--marca-tom-3);border-radius:10px;background:var(--branco);height:180px;touch-action:none;overflow:hidden}
+.ass canvas{position:absolute;inset:0;width:100%;height:100%}
+.ass .ph{position:absolute;left:0;right:0;bottom:36px;text-align:center;color:var(--mudo);font-size:14px;pointer-events:none}
+.ass::after{content:"";position:absolute;left:24px;right:24px;bottom:30px;height:1.5px;background:var(--marca-tom-4);pointer-events:none}
+.linha-acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:10px}
+.botoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.botoes .btn.pri{flex:1 1 260px}
+@media(max-width:600px){.botoes .btn{flex:1 1 100%}}
+
+/* Histórico */
+.hist{display:grid;gap:10px}
+.hi{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.hi .t{flex:1 1 220px}
+.hi .t b{display:block;font-size:17px}
+.hi .t span{font-size:14px;color:var(--mudo)}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tag.ok{background:var(--verde);color:var(--paper)}.tag.nc{background:var(--laranja);color:var(--branco)}
+.vazio{text-align:center;padding:40px 16px;color:var(--mudo)}
+
+/* Modal e toast */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(49,65,52,.55);display:grid;place-items:center;padding:16px}
+.modal .box{background:var(--branco);border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px;font-size:20px;font-weight:800}
+.modal p{margin:0 0 18px;color:var(--mudo);overflow-wrap:anywhere}
+.modal .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.modal .bt .btn{flex:1 1 140px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--verde);color:var(--paper);padding:12px 18px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;overflow-wrap:anywhere}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.carregando{display:inline-block;width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.fim{max-width:620px;margin:24px auto;text-align:center;padding:32px 24px 24px}
+.fim .selo{width:88px;height:88px;border-radius:50%;background:var(--verde);color:var(--paper);display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 0 0 10px var(--marca-tom-4)}
+.fim .selo svg{width:48px;height:48px}
+.fim h2{font-size:clamp(26px,5vw,34px);line-height:1.1;font-weight:800;margin:8px 0 6px}
+.fim .dica{margin:0 auto 18px;max-width:440px}
+.fim .dados{text-align:left;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.fim{margin:8px auto;padding:24px 16px 18px}.fim .selo{width:64px;height:64px;margin-bottom:10px;box-shadow:0 0 0 7px var(--marca-tom-4)}.fim .selo svg{width:36px;height:36px}.fim .dica{margin-bottom:12px}.fim .arq{margin:8px 0 12px}}
+.fim .arq{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 18px;font-size:14px;color:var(--mudo);overflow-wrap:anywhere}
+.fim .arq svg{flex:none;color:var(--verde)}
+.fim .botoes{justify-content:center}
+.fim .botoes .btn{flex:1 1 220px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:14px}
+.links button{border:0;background:none;color:var(--verde);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
+@media(prefers-reduced-motion:no-preference){#v-ok:not([hidden]) .selo{animation:surge .45s ease-out}}
+@keyframes surge{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.banner{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;align-items:center;gap:10px 12px;padding:14px;box-shadow:inset 0 0 0 2px var(--marca-tom-2),var(--sombra)}
+.banner img{border-radius:12px}
+.banner .txt{display:grid;line-height:1.3}
+.banner span{font-size:14px;color:var(--mudo)}
+.banner .ico{font-size:24px;color:var(--mudo);align-self:start;margin:-6px -6px 0 0}
+.banner #ban-sim{grid-column:1/-1;width:100%}
+@media(min-width:700px){.banner{grid-template-columns:48px minmax(0,1fr) auto 44px}.banner #ban-sim{grid-column:auto;width:auto}.banner .ico{grid-column:4;grid-row:1}}
+.amostra{font-size:13px;color:var(--mudo);text-align:center;margin:4px 0 12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-clip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16.5 6.5v10a4.5 4.5 0 0 1-9 0V5.5a3 3 0 0 1 6 0v10a1.5 1.5 0 0 1-3 0V7"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h13a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H7l-4 4V4a1 1 0 0 1 1-1zm2 2v8.2L6.2 12H15V5H5zm14 3h1a1 1 0 0 1 1 1v12l-4-4H9a1 1 0 0 1-1-1v-1h10V8z"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM12 11v5.2l-2.1-2.1-1.4 1.4 4.5 4.5 4.5-4.5-1.4-1.4-2.1 2.1V11h-2z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7.5 12.5 3 3 6-6.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 7v6.5M12 17v.01"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path fill="currentColor" d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.9l-1.4 1.4A9 9 0 1 0 13 3zm-1 5v5l4.3 2.5.7-1.2-3.5-2.1V8H12z"/></symbol>
+  <symbol id="i-novo" viewBox="0 0 24 24"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-exemplo" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h10l4 4v14H5V3zm2 2v14h10V8h-3V5H7zm2 6h6v2H9v-2zm0 4h6v2H9v-2z"/></symbol>
+  <symbol id="f-ruim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.8" cy="9.8" r="1.25" fill="currentColor"/><circle cx="15.2" cy="9.8" r="1.25" fill="currentColor"/><path d="M8 17c1.1-1.6 2.4-2.3 4-2.3s2.9.7 4 2.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="f-regular" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.8" cy="9.8" r="1.25" fill="currentColor"/><circle cx="15.2" cy="9.8" r="1.25" fill="currentColor"/><path d="M8.3 15.5h7.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="f-bom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="8.8" cy="9.8" r="1.25" fill="currentColor"/><circle cx="15.2" cy="9.8" r="1.25" fill="currentColor"/><path d="M8 14c1.1 1.7 2.4 2.5 4 2.5s2.9-.8 4-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="topo">
+  <div class="barra">
+    <img class="logo" id="logo" alt="Alicerce" width="92" height="30">
+    <span class="ctx">Aplicando Checklist</span>
+    <div class="modo" role="group" aria-label="Modo de tela">
+      <button type="button" data-modo="pc" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4z"/></svg>PC</button>
+      <button type="button" data-modo="cel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5H7zm4 14.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0z"/></svg>Celular</button>
+    </div>
+  </div>
+  <div class="faixa">
+    <div>
+      <button class="ico" id="b-voltar" aria-label="Voltar" hidden><svg width="24" height="24"><use href="#i-voltar"/></svg></button>
+      <h1 id="titulo">Relatório de Recebimento</h1>
+      <button class="ico" id="b-menu" aria-label="Mais opções" aria-haspopup="true" aria-expanded="false"><svg width="24" height="24"><use href="#i-mais"/></svg></button>
+    </div>
+    <div class="menu" id="menu" role="menu" hidden>
+      <button role="menuitem" data-m="hist"><svg width="22" height="22"><use href="#i-hist"/></svg>Relatórios concluídos</button>
+      <button role="menuitem" data-m="novo"><svg width="22" height="22"><use href="#i-novo"/></svg>Novo checklist</button>
+      <button role="menuitem" data-m="app" id="m-app" hidden><svg width="22" height="22"><use href="#i-novo"/></svg>Instalar aplicativo</button>
+      <button role="menuitem" data-m="instalar" id="m-instalar" hidden><svg width="22" height="22"><use href="#i-pdf"/></svg>Instalar no computador</button>
+      <button role="menuitem" data-m="exemplo"><svg width="22" height="22"><use href="#i-exemplo"/></svg>Preencher com dados de exemplo</button>
+    </div>
+  </div>
+</header>
+
+<!-- Formulário -->
+<div class="wrap" id="v-form">
+  <div class="grade com-lado">
+    <div>
+      <section class="card banner" id="ban-app" hidden>
+        <img alt="" id="ban-ico" width="48" height="48">
+        <div class="txt"><b>Instale o aplicativo</b><span id="ban-txt">Fica com ícone na tela do celular e funciona sem internet.</span></div>
+        <button class="ico" id="ban-nao" aria-label="Agora não">×</button>
+        <button class="btn sec" id="ban-sim" style="min-height:44px">Instalar</button>
+      </section>
+      <section class="card meta" id="meta">
+        <div class="linha-acoes" style="margin:0 0 12px">
+          <h2 style="margin:0">Dados do registro</h2>
+          <span class="chip num" id="m-num">RR-</span>
+        </div>
+        <div class="mgrid">
+          <label>Data<input class="campo" type="date" id="m-data"></label>
+          <label>Hora<input class="campo" type="time" id="m-hora"></label>
+          <label class="full" id="q-resp"><span>Responsável pela conferência<span class="req" aria-label="obrigatório">*</span></span>
+            <input class="campo" id="m-resp" maxlength="80" autocomplete="name" placeholder="Seu nome">
+          </label>
+        </div>
+        <p class="msg" id="msg-resp" hidden>Informe o nome do responsável.</p>
+      </section>
+      <p class="amostra" id="aviso-exemplo" hidden>Preenchido com dados fictícios de exemplo.</p>
+      <div id="perguntas"></div>
+    </div>
+    <aside class="lado" aria-label="Progresso">
+      <div class="card">
+        <h2>Progresso</h2>
+        <div class="prog"><span><b id="p2-n">0</b> de <span id="p2-t">6</span> respondidos</span><div class="trilho"><i id="p2-bar"></i></div></div>
+        <ol id="lista-lado"></ol>
+        <button class="btn pri" id="b-concluir-2">CONCLUIR</button>
+        <p class="nota">O rascunho é salvo automaticamente neste aparelho.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Revisão -->
+<div class="wrap rev" id="v-rev" hidden>
+  <div style="max-width:880px;margin:0 auto">
+    <div class="status" id="r-status"></div>
+    <div class="kpis" id="r-kpis"></div>
+    <section class="card">
+      <h2>Resumo das respostas</h2>
+      <dl class="dados" id="r-dados"></dl>
+      <table class="tab stack" id="r-tab"></table>
+    </section>
+    <section class="card">
+      <h2>Assinatura do conferente</h2>
+      <div class="ass" id="ass"><canvas id="ass-c" aria-label="Área de assinatura"></canvas><span class="ph" id="ass-ph">Assine aqui com o dedo ou o mouse</span></div>
+      <div class="linha-acoes"><span class="dica" id="ass-nome" style="margin:0"></span><button class="btn out" id="b-limpar" style="min-height:44px">Limpar assinatura</button></div>
+    </section>
+    <div class="botoes">
+      <button class="btn pri" id="b-pdf"><svg><use href="#i-pdf"/></svg>Gerar PDF</button>
+      <button class="btn out" id="b-editar">Editar</button>
+      <button class="btn out" id="b-novo">Novo checklist</button>
+    </div>
+  </div>
+</div>
+
+<!-- Concluído -->
+<div class="wrap" id="v-ok" hidden>
+  <section class="card fim">
+    <div class="selo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5.5 12.5 4.2 4.2L18.5 8"/></svg></div>
+    <h2>Checklist concluído</h2>
+    <p class="dica" id="ok-msg"></p>
+    <dl class="dados">
+      <div><dt>Relatório</dt><dd class="num" id="ok-num"></dd></div>
+      <div><dt>Transportadora</dt><dd id="ok-transp"></dd></div>
+      <div><dt>Data e hora</dt><dd class="num" id="ok-data"></dd></div>
+      <div><dt>Responsável</dt><dd id="ok-resp"></dd></div>
+    </dl>
+    <p style="margin:0 0 4px"><span class="tag" id="ok-status"></span></p>
+    <p class="arq"><svg width="20" height="20" aria-hidden="true"><use href="#i-pdf"/></svg><span id="ok-arq"></span></p>
+    <div class="botoes">
+      <button class="btn pri" id="ok-novo"><svg><use href="#i-novo"/></svg>Iniciar novo checklist</button>
+      <button class="btn out" id="ok-fechar">Fechar página</button>
+    </div>
+    <div class="links">
+      <button type="button" id="ok-baixar">Baixar PDF novamente</button>
+      <button type="button" id="ok-abrir" hidden>Abrir PDF</button>
+      <button type="button" id="ok-share" hidden>Compartilhar PDF</button>
+    </div>
+  </section>
+</div>
+
+<!-- Histórico -->
+<div class="wrap" id="v-hist" hidden>
+  <div style="max-width:880px;margin:0 auto">
+    <p class="dica" style="margin:0 0 12px">Últimos 30 relatórios concluídos neste aparelho.</p>
+    <div class="hist" id="h-lista"></div>
+  </div>
+</div>
+
+<footer class="rodape" id="rodape">
+  <div>
+    <div class="prog"><span><b id="p-n">0</b> de <span id="p-t">6</span> respondidos · 1 de 1</span><div class="trilho"><i id="p-bar"></i></div></div>
+    <button class="btn pri" id="b-concluir">CONCLUIR</button>
+  </div>
+</footer>
+
+<input type="file" id="file" accept="image/*" capture="environment" multiple hidden>
+<datalist id="dl-transp"></datalist>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mo-t"><div class="box"><h3 id="mo-t"></h3><p id="mo-p"></p><div class="bt" id="mo-b"></div></div></div>
+
+<script src="logo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
